@@ -1,0 +1,418 @@
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--font-sans,sans-serif);background:transparent;color:#e2e8f0}
+.app{display:flex;flex-direction:column;gap:0;min-height:600px;background:#0f1117;border-radius:12px;overflow:hidden;border:1px solid #1e2130}
+.header{padding:16px 20px 12px;border-bottom:1px solid #1e2130;background:linear-gradient(135deg,#1a1f35 0%,#0f1117 100%)}
+.title{font-size:18px;font-weight:500;color:#a78bfa;letter-spacing:.3px}
+.subtitle{font-size:12px;color:#64748b;margin-top:2px}
+.main{display:flex;gap:0;flex:1;min-height:500px}
+.left-panel{width:220px;border-right:1px solid #1e2130;padding:14px;display:flex;flex-direction:column;gap:12px;flex-shrink:0;background:#0d1120}
+.center-panel{flex:1;padding:14px;display:flex;flex-direction:column;gap:10px;overflow:hidden;background:#0f1117}
+.right-panel{width:220px;border-left:1px solid #1e2130;padding:14px;display:flex;flex-direction:column;gap:10px;flex-shrink:0;background:#0d1120}
+.section-label{font-size:11px;font-weight:500;color:#4f6180;text-transform:uppercase;letter-spacing:.5px;margin-bottom:4px}
+.input-row{display:flex;gap:6px;align-items:center}
+input[type=text],input[type=number]{flex:1;height:32px;padding:0 8px;font-size:13px;border:1px solid #1e2d45;border-radius:6px;background:#121826;color:#e2e8f0;outline:none}
+input:focus{border-color:#4f46e5;box-shadow:0 0 0 2px rgba(79,70,229,.25)}
+.btn{height:32px;padding:0 12px;font-size:12px;font-weight:500;border:1px solid #1e2d45;border-radius:6px;background:#161d2e;color:#94a3b8;cursor:pointer;transition:all .15s;white-space:nowrap}
+.btn:hover{background:#1e2a42;color:#e2e8f0}
+.btn:active{transform:scale(.97)}
+.btn.primary{background:#312e81;border-color:#4f46e5;color:#a5b4fc}
+.btn.primary:hover{background:#3730a3}
+.btn.danger{background:#7f1d1d;border-color:#dc2626;color:#fca5a5}
+.btn.danger:hover{background:#991b1b}
+.btn.success{background:#14532d;border-color:#16a34a;color:#86efac}
+.btn.success:hover{background:#166534}
+.btn.sm{height:26px;padding:0 8px;font-size:11px}
+.slider-row{display:flex;flex-direction:column;gap:4px}
+.slider-label{display:flex;justify-content:space-between;font-size:12px;color:#64748b}
+input[type=range]{width:100%;accent-color:#6366f1}
+.toggle-row{display:flex;justify-content:space-between;align-items:center;font-size:12px;color:#64748b}
+.toggle{position:relative;width:28px;height:16px;display:inline-block}
+.toggle input{opacity:0;width:0;height:0}
+.toggle-slider{position:absolute;inset:0;background:#1e2d45;border-radius:8px;cursor:pointer;transition:.2s}
+.toggle-slider:before{content:'';position:absolute;height:12px;width:12px;left:2px;bottom:2px;background:#475569;border-radius:50%;transition:.2s}
+input:checked+.toggle-slider{background:#4f46e5}
+input:checked+.toggle-slider:before{transform:translateX(12px);background:#fff}
+.stat-row{display:flex;flex-direction:column;gap:2px}
+.stat-val{font-size:20px;font-weight:500;color:#a78bfa}
+.stat-lbl{font-size:11px;color:#4f6180}
+.warn{color:#f59e0b;font-size:11px;font-weight:500}
+.crit{color:#f87171;font-size:11px;font-weight:500}
+.legend{display:flex;flex-direction:column;gap:5px}
+.legend-item{display:flex;align-items:center;gap:6px;font-size:11px;color:#64748b}
+.legend-dot{width:12px;height:12px;border-radius:3px;flex-shrink:0}
+.hash-grid{display:grid;gap:4px;overflow-y:auto;max-height:420px}
+.slot{display:flex;flex-direction:column;align-items:center;justify-content:center;border-radius:8px;border:1.5px solid transparent;transition:all .3s;position:relative;cursor:default;min-height:44px}
+.slot-idx{font-size:9px;font-weight:500;color:inherit;opacity:.6;line-height:1}
+.slot-val{font-size:14px;font-weight:500;color:inherit;line-height:1.2}
+.slot-sub{font-size:9px;opacity:.7;line-height:1}
+.slot.empty{background:#111827;border-color:#1e2d45;color:#374151}
+.slot.filled{background:#052e16;border-color:#16a34a;color:#4ade80}
+.slot.deleted{background:#1c1208;border-color:#d97706;color:#fbbf24}
+.slot.probing{background:#1c1a08;border-color:#ca8a04;color:#fde047;animation:pulse .4s ease-in-out}
+.slot.collision{background:#1c0808;border-color:#dc2626;color:#f87171;animation:shake .3s ease-in-out}
+.slot.found{background:#0c1d3a;border-color:#3b82f6;color:#93c5fd;animation:found-anim .4s ease-in-out}
+.slot.inserting{background:#052e16;border-color:#22c55e;color:#4ade80;animation:drop-in .4s ease-out}
+@keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.05)}}
+@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-3px)}75%{transform:translateX(3px)}}
+@keyframes found-anim{0%{transform:scale(1)}50%{transform:scale(1.08)}100%{transform:scale(1)}}
+@keyframes drop-in{0%{transform:translateY(-10px);opacity:0}100%{transform:translateY(0);opacity:1}}
+.log-box{flex:1;overflow-y:auto;border:1px solid #1e2130;border-radius:8px;padding:8px;font-size:11px;line-height:1.6;min-height:120px;max-height:180px;background:#080c14}
+.log-entry{padding:2px 0;border-bottom:1px solid #0f1520}
+.log-entry:last-child{border-bottom:none}
+.log-hash{color:#a78bfa}
+.log-ok{color:#4ade80}
+.log-collision{color:#f87171}
+.log-probe{color:#fbbf24}
+.log-err{color:#f87171;font-weight:500}
+.pseudo{font-size:11px;font-family:var(--font-mono,monospace);background:#080c14;border:1px solid #1e2130;border-radius:8px;padding:10px;line-height:1.7;overflow-y:auto;max-height:160px;color:#64748b}
+.pseudo-line.active{color:#a78bfa;background:rgba(99,102,241,.15);border-radius:3px;padding:1px 4px}
+.complexity-box{font-size:11px;background:#080c14;border:1px solid #1e2130;border-radius:8px;padding:8px;line-height:1.8;color:#64748b}
+.cplx-op{font-weight:500;color:#a78bfa}
+.tab-row{display:flex;gap:4px;flex-wrap:wrap}
+.tab{padding:4px 10px;font-size:11px;border:1px solid #1e2d45;border-radius:14px;cursor:pointer;transition:.15s;background:#121826;color:#64748b}
+.tab.active{background:#312e81;border-color:#6366f1;color:#a5b4fc}
+.quiz-box{border:1px solid #1e2130;border-radius:8px;padding:10px;font-size:12px;background:#080c14}
+.quiz-q{font-weight:500;margin-bottom:8px;color:#cbd5e1}
+.quiz-opts{display:flex;flex-direction:column;gap:5px}
+.quiz-opt{padding:6px 10px;border:1px solid #1e2d45;border-radius:6px;cursor:pointer;transition:.15s;background:#0f1117;color:#94a3b8}
+.quiz-opt:hover{background:#161d2e;color:#e2e8f0}
+.quiz-opt.correct{background:#052e16;border-color:#16a34a;color:#4ade80}
+.quiz-opt.wrong{background:#1c0808;border-color:#dc2626;color:#f87171}
+</style>
+
+<div class="app">
+  <div class="header">
+    <div class="title">Hash Table — Linear Probing Simulator</div>
+    <div class="subtitle">h(k) = k mod m &nbsp;|&nbsp; h_i(k) = (h(k) + i) mod m &nbsp;|&nbsp; Open addressing with linear probing</div>
+  </div>
+  <div class="main">
+    <div class="left-panel">
+      <div>
+        <div class="section-label">Operation</div>
+        <div class="input-row" style="margin-bottom:6px">
+          <input type="number" id="key-input" placeholder="Enter key" min="0" max="9999"/>
+        </div>
+        <div style="display:flex;flex-wrap:wrap;gap:5px">
+          <button class="btn primary" onclick="doInsert()">Insert</button>
+          <button class="btn success" onclick="doSearch()">Search</button>
+          <button class="btn danger" onclick="doDelete()">Delete</button>
+          <button class="btn sm" onclick="resetTable()">Reset</button>
+        </div>
+      </div>
+      <div class="slider-row">
+        <div class="slider-label"><span>Table size (m)</span><span id="m-val">11</span></div>
+        <input type="range" id="size-slider" min="5" max="23" value="11" step="2" oninput="resizeTable(this.value)">
+      </div>
+      <div class="slider-row">
+        <div class="slider-label"><span>Animation speed</span><span id="spd-val">Medium</span></div>
+        <input type="range" id="speed-slider" min="1" max="3" value="2" step="1" oninput="setSpeed(this.value)">
+      </div>
+      <div class="toggle-row">
+        <span>Step-by-step mode</span>
+        <label class="toggle"><input type="checkbox" id="step-toggle"><span class="toggle-slider"></span></label>
+      </div>
+      <div>
+        <div class="section-label">Probe method</div>
+        <div class="tab-row">
+          <div class="tab active" id="tab-linear" onclick="setProbe('linear')">Linear</div>
+          <div class="tab" id="tab-quadratic" onclick="setProbe('quadratic')">Quadratic</div>
+          <div class="tab" id="tab-double" onclick="setProbe('double')">Double</div>
+        </div>
+      </div>
+      <div>
+        <div class="section-label">Scenarios</div>
+        <div style="display:flex;flex-direction:column;gap:4px">
+          <button class="btn sm" onclick="loadScenario([10,22,31,4,15,28])">Clustering demo</button>
+          <button class="btn sm" onclick="loadScenario([5,16,27,38,49,60])">Same hash demo</button>
+          <button class="btn sm" onclick="loadScenario([3,7,12,19,24])">Sparse insert</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="center-panel">
+      <div id="hash-grid" class="hash-grid"></div>
+      <div id="step-controls" style="display:none;gap:6px;align-items:center;flex-wrap:wrap">
+        <button class="btn sm primary" onclick="nextStep()">Next step ▶</button>
+        <span id="step-info" style="font-size:11px;color:#64748b"></span>
+      </div>
+      <div class="log-box" id="log-box">
+        <div class="log-entry" style="color:#4f6180">Ready. Enter a key and choose an operation.</div>
+      </div>
+    </div>
+
+    <div class="right-panel">
+      <div>
+        <div class="section-label">Statistics</div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+          <div class="stat-row"><div class="stat-val" id="stat-n">0</div><div class="stat-lbl">keys (n)</div></div>
+          <div class="stat-row"><div class="stat-val" id="stat-m">11</div><div class="stat-lbl">slots (m)</div></div>
+          <div class="stat-row"><div class="stat-val" id="stat-lf">0.00</div><div class="stat-lbl">load factor α</div></div>
+          <div class="stat-row"><div class="stat-val" id="stat-probes">0</div><div class="stat-lbl">last probes</div></div>
+        </div>
+        <div id="lf-warn" style="margin-top:6px;min-height:16px"></div>
+      </div>
+      <div>
+        <div class="section-label">Legend</div>
+        <div class="legend">
+          <div class="legend-item"><div class="legend-dot" style="background:#052e16;border:1.5px solid #16a34a"></div>Filled / key stored</div>
+          <div class="legend-item"><div class="legend-dot" style="background:#111827;border:1.5px solid #1e2d45"></div>Empty slot</div>
+          <div class="legend-item"><div class="legend-dot" style="background:#1c1208;border:1.5px solid #d97706"></div>Deleted marker</div>
+          <div class="legend-item"><div class="legend-dot" style="background:#1c0808;border:1.5px solid #dc2626"></div>Collision detected</div>
+          <div class="legend-item"><div class="legend-dot" style="background:#1c1a08;border:1.5px solid #ca8a04"></div>Probing path</div>
+          <div class="legend-item"><div class="legend-dot" style="background:#0c1d3a;border:1.5px solid #3b82f6"></div>Key found</div>
+        </div>
+      </div>
+      <div>
+        <div class="section-label">Pseudocode</div>
+        <div class="pseudo" id="pseudo-box">
+          <div class="pseudo-line">INSERT(k):</div>
+          <div class="pseudo-line">  i = 0</div>
+          <div class="pseudo-line">  while i &lt; m:</div>
+          <div class="pseudo-line">    j = (h(k)+i) mod m</div>
+          <div class="pseudo-line">    if T[j] == EMPTY or</div>
+          <div class="pseudo-line">       T[j] == DELETED:</div>
+          <div class="pseudo-line">      T[j] = k; return</div>
+          <div class="pseudo-line">    i++</div>
+          <div class="pseudo-line">  error: table full</div>
+        </div>
+      </div>
+      <div>
+        <div class="section-label">Complexity</div>
+        <div class="complexity-box">
+          <div><span class="cplx-op">Insert / Search / Delete</span></div>
+          <div>Average: O(1/(1-α))</div>
+          <div>Worst: O(n)</div>
+          <div style="margin-top:4px;font-size:10px">α = load factor. Keep α &lt; 0.7 for good performance.</div>
+        </div>
+      </div>
+      <div>
+        <div class="section-label">Quiz</div>
+        <div class="quiz-box">
+          <div class="quiz-q" id="quiz-q">Loading quiz...</div>
+          <div class="quiz-opts" id="quiz-opts"></div>
+          <div id="quiz-fb" style="margin-top:6px;font-size:11px;color:#64748b;min-height:14px"></div>
+          <button class="btn sm" style="margin-top:8px" onclick="nextQuiz()">Next question</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+let m=11,table=[],speed=400,probeMethod='linear',stepMode=false,stepResolve=null;
+const EMPTY=null,DELETED='__del__';
+
+function initTable(){table=Array(m).fill(EMPTY);renderGrid();updateStats()}
+function h(k){return((k%m)+m)%m}
+function hprobe(k,i){
+  if(probeMethod==='linear') return(h(k)+i)%m;
+  if(probeMethod==='quadratic') return(h(k)+i*i)%m;
+  const h2=1+(((k%(m-1))+m-1)%(m-1));
+  return(h(k)+i*h2)%m;
+}
+
+function renderGrid(){
+  const grid=document.getElementById('hash-grid');
+  const cols=m<=13?1:m<=20?2:3;
+  grid.style.gridTemplateColumns=`repeat(${cols},1fr)`;
+  grid.innerHTML='';
+  table.forEach((v,i)=>{
+    const div=document.createElement('div');
+    div.className='slot '+(v===EMPTY?'empty':v===DELETED?'deleted':'filled');
+    div.id=`slot-${i}`;
+    div.innerHTML=`<span class="slot-idx">[${i}]</span><span class="slot-val">${v===EMPTY?'—':v===DELETED?'DEL':v}</span><span class="slot-sub">${v!==EMPTY&&v!==DELETED?'h='+h(v):''}</span>`;
+    grid.appendChild(div);
+  });
+}
+
+function updateStats(){
+  const n=table.filter(v=>v!==EMPTY&&v!==DELETED).length;
+  const lf=n/m;
+  document.getElementById('stat-n').textContent=n;
+  document.getElementById('stat-m').textContent=m;
+  document.getElementById('stat-lf').textContent=lf.toFixed(2);
+  const warn=document.getElementById('lf-warn');
+  if(lf>=0.9) warn.innerHTML='<span class="crit">⚠ Critical load! Very slow ops.</span>';
+  else if(lf>=0.7) warn.innerHTML='<span class="warn">⚠ High load. Consider resize.</span>';
+  else warn.innerHTML='';
+}
+
+function setSlotState(i){
+  const el=document.getElementById(`slot-${i}`);
+  if(!el)return;
+  const v=table[i];
+  el.className='slot '+(v===EMPTY?'empty':v===DELETED?'deleted':'filled');
+  el.innerHTML=`<span class="slot-idx">[${i}]</span><span class="slot-val">${v===EMPTY?'—':v===DELETED?'DEL':v}</span><span class="slot-sub">${v!==EMPTY&&v!==DELETED?'h='+h(v):''}</span>`;
+}
+
+function addLog(html){
+  const box=document.getElementById('log-box');
+  const div=document.createElement('div');
+  div.className='log-entry';
+  div.innerHTML=html;
+  box.appendChild(div);
+  box.scrollTop=box.scrollHeight;
+}
+
+function clearHighlights(){table.forEach((_,i)=>setSlotState(i))}
+function sleep(ms){return new Promise(r=>setTimeout(r,ms))}
+
+async function animate(idx,cls){
+  const el=document.getElementById(`slot-${idx}`);
+  if(!el)return;
+  el.className='slot '+cls;
+  if(stepMode){
+    document.getElementById('step-controls').style.display='flex';
+    document.getElementById('step-info').textContent=`Probe at slot [${idx}]`;
+    await new Promise(r=>stepResolve=r);
+  } else {
+    await sleep(speed);
+  }
+}
+
+function nextStep(){if(stepResolve){const r=stepResolve;stepResolve=null;r()}}
+
+async function doInsert(){
+  const k=parseInt(document.getElementById('key-input').value);
+  if(isNaN(k)){addLog('<span class="log-err">Please enter a valid key.</span>');return}
+  if(table.filter(v=>v!==EMPTY&&v!==DELETED).length>=m){addLog('<span class="log-err">Table is full!</span>');return}
+  clearHighlights();
+  const hk=h(k);
+  addLog(`<span class="log-hash">INSERT(${k}): h(${k})=${hk}</span>`);
+  let probes=0,inserted=false;
+  for(let i=0;i<m;i++){
+    const j=hprobe(k,i);
+    probes++;
+    if(i>0) addLog(`<span class="log-probe">  Probe ${i}: h_${i}(${k})=(${hk}+${i}) mod ${m}=${j}</span>`);
+    if(table[j]===EMPTY||table[j]===DELETED){
+      await animate(j,'probing');
+      table[j]=k;
+      const el=document.getElementById(`slot-${j}`);
+      if(el){el.className='slot inserting';el.innerHTML=`<span class="slot-idx">[${j}]</span><span class="slot-val">${k}</span><span class="slot-sub">h=${hk}</span>`}
+      addLog(`<span class="log-ok">  ✓ Inserted at slot [${j}] after ${probes} probe(s)</span>`);
+      inserted=true;
+      document.getElementById('stat-probes').textContent=probes;
+      break;
+    } else {
+      await animate(j,'collision');
+      addLog(`<span class="log-collision">  ✗ Collision at [${j}] (has key ${table[j]})</span>`);
+    }
+  }
+  if(!inserted) addLog('<span class="log-err">Insert failed — table full</span>');
+  updateStats();
+  document.getElementById('step-controls').style.display='none';
+}
+
+async function doSearch(){
+  const k=parseInt(document.getElementById('key-input').value);
+  if(isNaN(k)){addLog('<span class="log-err">Please enter a valid key.</span>');return}
+  clearHighlights();
+  const hk=h(k);
+  addLog(`<span class="log-hash">SEARCH(${k}): h(${k})=${hk}</span>`);
+  let probes=0;
+  for(let i=0;i<m;i++){
+    const j=hprobe(k,i);
+    probes++;
+    if(table[j]===EMPTY){
+      await animate(j,'probing');
+      addLog(`<span class="log-err">  ✗ Not found (empty at [${j}] after ${probes} probe(s))</span>`);
+      document.getElementById('stat-probes').textContent=probes;
+      document.getElementById('step-controls').style.display='none';
+      return;
+    }
+    if(table[j]===DELETED){await animate(j,'probing');addLog(`<span class="log-probe">  Skip DELETED at [${j}]</span>`);continue}
+    if(table[j]===k){
+      const el=document.getElementById(`slot-${j}`);
+      if(el) el.className='slot found';
+      addLog(`<span class="log-ok">  ✓ Found ${k} at [${j}] after ${probes} probe(s)</span>`);
+      document.getElementById('stat-probes').textContent=probes;
+      document.getElementById('step-controls').style.display='none';
+      return;
+    }
+    await animate(j,'probing');
+    addLog(`<span class="log-probe">  Probe ${i}: [${j}] has ${table[j]}, skip</span>`);
+  }
+  addLog(`<span class="log-err">  ✗ Not found after ${probes} probes</span>`);
+  document.getElementById('stat-probes').textContent=probes;
+  document.getElementById('step-controls').style.display='none';
+}
+
+async function doDelete(){
+  const k=parseInt(document.getElementById('key-input').value);
+  if(isNaN(k)){addLog('<span class="log-err">Please enter a valid key.</span>');return}
+  clearHighlights();
+  const hk=h(k);
+  addLog(`<span class="log-hash">DELETE(${k}): h(${k})=${hk}</span>`);
+  let probes=0;
+  for(let i=0;i<m;i++){
+    const j=hprobe(k,i);
+    probes++;
+    if(table[j]===EMPTY){addLog(`<span class="log-err">  ✗ Not found (empty at [${j}])</span>`);document.getElementById('stat-probes').textContent=probes;return}
+    if(table[j]===k){
+      table[j]=DELETED;
+      const el=document.getElementById(`slot-${j}`);
+      if(el){el.className='slot deleted';el.innerHTML=`<span class="slot-idx">[${j}]</span><span class="slot-val">DEL</span><span class="slot-sub">tombstone</span>`}
+      addLog(`<span class="log-ok">  ✓ Deleted ${k} at [${j}], marked tombstone after ${probes} probe(s)</span>`);
+      document.getElementById('stat-probes').textContent=probes;
+      updateStats();
+      return;
+    }
+    await animate(j,'probing');
+    addLog(`<span class="log-probe">  Probe ${i}: [${j}] has ${table[j]}, skip</span>`);
+  }
+  addLog(`<span class="log-err">  ✗ Not found after ${probes} probes</span>`);
+  document.getElementById('stat-probes').textContent=probes;
+}
+
+function resetTable(){initTable();addLog('<span style="color:#4f6180">Table reset.</span>')}
+function resizeTable(v){m=parseInt(v);document.getElementById('m-val').textContent=m;initTable();addLog(`<span style="color:#4f6180">Table resized to m=${m}.</span>`)}
+function setSpeed(v){const labels={1:'Fast',2:'Medium',3:'Slow'};const ms={1:150,2:400,3:750};speed=ms[v];document.getElementById('spd-val').textContent=labels[v]}
+
+function setProbe(type){
+  probeMethod=type;
+  ['linear','quadratic','double'].forEach(t=>{const el=document.getElementById('tab-'+t);if(el)el.classList.remove('active')});
+  const el=document.getElementById('tab-'+type);if(el)el.classList.add('active');
+  const formulas={linear:'h_i(k)=(h(k)+i) mod m',quadratic:'h_i(k)=(h(k)+i²) mod m',double:'h_i(k)=(h(k)+i·h₂(k)) mod m'};
+  addLog(`<span class="log-hash">Probe: ${type} — ${formulas[type]}</span>`);
+}
+
+async function loadScenario(keys){resetTable();for(const k of keys){document.getElementById('key-input').value=k;await doInsert();await sleep(200)}}
+
+const quizzes=[
+  {q:'What does the DELETED marker (tombstone) do?',opts:['Removes the slot permanently','Allows search to continue probing past it','Marks the slot as empty','Stops future insertions'],ans:1,exp:'A tombstone lets search keep probing — removing a key without it would break probe chains.'},
+  {q:'With h(k)=k mod 11, where does key 22 hash?',opts:['0','11','1','2'],ans:0,exp:'22 mod 11 = 0. The key maps to slot 0.'},
+  {q:'What is primary clustering in linear probing?',opts:['Keys map to same initial slot','Long runs of filled slots form, slowing probes','The table overflows','Hash produces duplicates'],ans:1,exp:'Adjacent filled slots form clusters that grow and slow down future insertions and searches.'},
+  {q:'When should you resize a hash table?',opts:['When load factor > 0.7','When any collision occurs','When table is full','When probe count > 3'],ans:0,exp:'At α > 0.7, average probe length grows significantly. Resize before that.'},
+  {q:'Worst-case time for search in linear probing?',opts:['O(1)','O(log n)','O(n)','O(m)'],ans:2,exp:'In the worst case (high load), you may probe all n entries.'},
+];
+let quizIdx=0,quizAnswered=false;
+
+function renderQuiz(){
+  quizAnswered=false;
+  const q=quizzes[quizIdx%quizzes.length];
+  document.getElementById('quiz-q').textContent=q.q;
+  document.getElementById('quiz-fb').textContent='';
+  const opts=document.getElementById('quiz-opts');
+  opts.innerHTML='';
+  q.opts.forEach((o,i)=>{
+    const div=document.createElement('div');
+    div.className='quiz-opt';
+    div.textContent=o;
+    div.onclick=()=>{
+      if(quizAnswered)return;
+      quizAnswered=true;
+      div.classList.add(i===q.ans?'correct':'wrong');
+      if(i!==q.ans) opts.children[q.ans].classList.add('correct');
+      document.getElementById('quiz-fb').textContent=q.exp;
+    };
+    opts.appendChild(div);
+  });
+}
+
+function nextQuiz(){quizIdx++;renderQuiz()}
+document.getElementById('step-toggle').addEventListener('change',function(){stepMode=this.checked});
+initTable();
+renderQuiz();
+</script>
